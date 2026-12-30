@@ -70,6 +70,10 @@ load-test: ## k6 load test against the running stack (RATE=50 DURATION=60s)
 	docker run --rm --network settleflow_default -v "$(CURDIR)/loadtest:/scripts" grafana/k6:1.3.0 \
 		run -e BASE_URL=http://api:8080 -e RATE=$(RATE) -e DURATION=$(DURATION) /scripts/payments.js
 
+.PHONY: load-evidence
+load-evidence: ## Run local k6 benchmark and save metadata + JSON summary
+	python3 loadtest/evidence.py --rate "$(RATE)" --duration "$(DURATION)"
+
 .PHONY: migration
 migration: ## Add an EF Core migration: make migration name=AddSomething
 	@test -n "$(name)" || (echo "usage: make migration name=MigrationName" && exit 1)
