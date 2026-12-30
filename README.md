@@ -1,10 +1,14 @@
 # SettleFlow
 
+[![CI](https://github.com/shrutimane2409/SettleFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/shrutimane2409/SettleFlow/actions/workflows/ci.yml) [![CodeQL](https://github.com/shrutimane2409/SettleFlow/actions/workflows/codeql.yml/badge.svg)](https://github.com/shrutimane2409/SettleFlow/actions/workflows/codeql.yml)
+
 > Production-oriented event-driven payment processing and fraud-screening platform built with .NET 10, PostgreSQL, Kafka-compatible Redpanda, Docker, Kubernetes, OpenTelemetry, Prometheus, Grafana and React.
 
 ---
 
 ## Overview
+
+**Scope:** independent engineering simulation, not a live payment processor. The acquirer is simulated; no real card data or money is processed.
 
 SettleFlow is a distributed payment-processing system designed around asynchronous event-driven workflows.
 
@@ -280,7 +284,7 @@ curl -H "$AUTH" http://localhost:8083/api/audit
 
 ## Performance
 
-50 payments/s sustained on a laptop: API p95 **3.6 ms**, time-to-settle p95 **1.75 s**, 0 errors, max consumer lag 1.
+Reported local benchmark (single laptop, Docker Compose, simulated acquirer): 50 payments/s for 60 seconds, API p95 **3.6 ms**, time-to-settle p95 **1.75 s**, 0 API errors out of 3,001 requests, max consumer lag 1. This is a historical project measurement, not an independently rerun benchmark or production SLA.
 See [docs/performance.md](docs/performance.md), including the three pipeline bottlenecks the first load test found and how they were fixed.
 
 ## Developer commands

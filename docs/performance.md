@@ -10,6 +10,8 @@ notifications → webhooks.
 
 ## Results
 
+Historical project-reported run. No raw run artifacts or exact commit/hardware specification are attached to this document, so treat these figures as illustrative local evidence rather than a repeatable production capacity guarantee. For future runs, record the commit, CPU/RAM, Docker resource limits, tool versions, k6 summary and relevant Prometheus metrics; compare runs only under equivalent conditions.
+
 | Metric | Result | Target |
 |---|---|---|
 | API `POST /api/payments` p95 / p99 | **3.6 ms / 7.5 ms** | p95 < 300 ms |
@@ -53,7 +55,7 @@ panels. That's why they're monitored separately from API latency.
 ```bash
 make up
 make load-test                    # RATE=50 DURATION=60s
-make load-test RATE=100 DURATION=2m
+make load-test RATE=100 DURATION=2m  # separate exploratory workload, not the reported run
 ```
 
 Watch it live in Grafana → "SettleFlow pipeline" (consumer lag, time to settle) and "SettleFlow SLOs".
