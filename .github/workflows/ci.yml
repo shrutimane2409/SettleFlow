@@ -58,8 +58,15 @@ jobs:
       - name: Validate docker compose
         run: docker compose config -q
 
+  benchmark-tooling:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m unittest discover -s loadtest -p 'test_*.py'
+      - run: node --input-type=module --check < loadtest/payments.js
+
   images:
-    needs: [backend, frontend, config]
+    needs: [backend, frontend, config, benchmark-tooling]
     runs-on: ubuntu-latest
     permissions: { contents: read, packages: write }
     strategy:
