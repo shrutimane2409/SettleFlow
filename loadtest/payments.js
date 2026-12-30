@@ -6,7 +6,7 @@
 //     run -e BASE_URL=http://api:8080 -e RATE=50 -e DURATION=60s /scripts/payments.js
 import http from 'k6/http';
 import { check, sleep } from 'k6';
-import { Counter, Trend } from 'k6/metrics';
+import { Counter, Rate, Trend } from 'k6/metrics';
 import { randomIntBetween, uuidv4 } from 'https://jslib.k6.io/k6-utils/1.4.0/index.js';
 
 const BASE = __ENV.BASE_URL || 'http://localhost:8083';
@@ -16,6 +16,7 @@ const ADMIN_PASSWORD = __ENV.ADMIN_PASSWORD || 'admin-change-me';
 
 const accepted = new Counter('payments_accepted');
 const drainSeconds = new Trend('pipeline_drain_seconds');
+const drainCompleted = new Rate('pipeline_drain_completed');
 
 export const options = {
   scenarios: {
@@ -32,6 +33,8 @@ export const options = {
     'http_req_failed{scenario:create_payments}': ['rate<0.01'],
     'http_req_duration{scenario:create_payments}': ['p(95)<300', 'p(99)<800'],
     checks: ['rate>0.99'],
+    dropped_iterations: ['count==0'],
+    pipeline_drain_completed: ['rate==1'],
   },
   summaryTrendStats: ['avg', 'min', 'med', 'p(90)', 'p(95)', 'p(99)', 'max'],
   teardownTimeout: '200s',
@@ -79,19 +82,30 @@ export default function (data) {
 export function teardown(data) {
   const token = adminToken();
   const auth = { headers: { Authorization: `Bearer ${token}` } };
-  const inFlight = () => http.get(`${BASE}/api/payments?q=load_${data.run}_&status=PendingFraud,FraudApproved&pageSize=1`, auth).json('total');
+  const count = (statuses) => {
+    const response = http.get(`${BASE}/api/payments?q=load_${data.run}_&status=${statuses}&pageSize=1`, auth);
+    const total = response.status === 200 ? response.json('total') : null;
+    if (!Number.isInteger(total) || total < 0) {
+      drainCompleted.add(false);
+      throw new Error(`Could not verify pipeline count (HTTP ${response.status})`);
+    }
+    return total;
+  };
+  const inFlight = () => count('PendingFraud,FraudApproved');
   const t0 = Date.now();
   for (let i = 0; i < 180; i++) {
     const left = inFlight();
     if (left === 0) {
       const secs = (Date.now() - t0) / 1000;
       drainSeconds.add(secs);
-      const settled = http.get(`${BASE}/api/payments?q=load_${data.run}_&status=Settled&pageSize=1`, auth).json('total');
+      const settled = count('Settled');
+      drainCompleted.add(true);
       console.log(`Pipeline drained ${secs.toFixed(1)}s after load stopped; ${settled} of this run's payments settled.`);
       return;
     }
     if (i % 10 === 0) console.log(`${left} payments still in flight…`);
     sleep(1);
   }
+  drainCompleted.add(false);
   console.log(`Pipeline did not drain within 180s (${inFlight()} still in flight)`);
 }

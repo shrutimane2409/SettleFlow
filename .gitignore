@@ -15,3 +15,7 @@ dist/
 # Playwright artifacts
 frontend/test-results/
 frontend/playwright-report/
+
+# Local benchmark evidence and Python bytecode
+loadtest/results/
+loadtest/__pycache__/
