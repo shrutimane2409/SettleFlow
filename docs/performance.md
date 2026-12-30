@@ -56,7 +56,20 @@ panels. That's why they're monitored separately from API latency.
 make up
 make load-test                    # RATE=50 DURATION=60s
 make load-test RATE=100 DURATION=2m  # separate exploratory workload, not the reported run
+make load-evidence                 # requires Python 3; writes loadtest/results/run-*/
 ```
+
+The evidence command records the Git revision and dirty state, Docker version and resources,
+workload, exit code and k6 JSON summary. A missing summary or failed threshold is not a pass.
+It targets the existing local Compose network only; the payment simulator creates synthetic
+merchants and payments. Run it against a disposable demo stack, not production. If your local
+admin password differs from the demo default, pass it through the `ADMIN_PASSWORD` environment
+variable; the tool does not include it in metadata. Review artifacts before publishing them.
+
+The runner does not capture all Prometheus time-series or hardware information; attach the
+relevant Grafana/Prometheus evidence and host details for end-to-end settlement latency
+and consumer lag. A passed run additionally requires zero dropped iterations and
+a verified pipeline drain.
 
 Watch it live in Grafana → "SettleFlow pipeline" (consumer lag, time to settle) and "SettleFlow SLOs".
 
