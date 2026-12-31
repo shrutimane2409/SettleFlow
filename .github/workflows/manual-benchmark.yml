@@ -1,11 +1,19 @@
 name: Manual local-stack benchmark
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/manual-benchmark.yml'
+      - 'loadtest/prometheus_evidence.py'
+      - 'loadtest/test_prometheus_evidence.py'
 permissions:
   contents: read
 jobs:
   benchmark:
-    if: github.ref == 'refs/heads/main'
+    # Same-repository changes only. Never run fork PR code with deployment configuration.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -28,6 +36,12 @@ jobs:
           exit 1
       - name: Run 50 payments per second for 60 seconds
         run: make load-evidence RATE=50 DURATION=60s
+      - name: Capture local Prometheus evidence (optional, reported separately)
+        if: always()
+        continue-on-error: true
+        run: |
+          sleep 10
+          python3 loadtest/prometheus_evidence.py
       - name: Preserve benchmark evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -39,3 +53,4 @@ jobs:
       - name: Stop disposable runner stack
         if: always()
         run: docker compose down -v --remove-orphans
+
