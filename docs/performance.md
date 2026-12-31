@@ -66,9 +66,7 @@ merchants and payments. Run it against a disposable demo stack, not production. 
 admin password differs from the demo default, pass it through the `ADMIN_PASSWORD` environment
 variable; the tool does not include it in metadata. Review artifacts before publishing them.
 
-The runner does not capture all Prometheus time-series or hardware information; attach the
-relevant Grafana/Prometheus evidence and host details for end-to-end settlement latency
-and consumer lag. A passed run additionally requires zero dropped iterations and
+The runner captures a bounded subset of Prometheus time series and histogram/counter estimates in `prometheus.json` when the collector is run. Missing series or non-finite samples are explicitly identified; they do not prove zero lag, zero dead letters or a successful settlement measurement. Attach the raw evidence and host details before quoting latency or lag. A passed run additionally requires zero dropped iterations and
 a verified pipeline drain.
 
 Watch it live in Grafana → "SettleFlow pipeline" (consumer lag, time to settle) and "SettleFlow SLOs".
@@ -78,5 +76,6 @@ API is stateless behind the HPA, and the outbox publisher is safe to run in ever
 
 ## Reproduce in GitHub Actions
 
-After this workflow is merged into `main`, run **Manual local-stack benchmark** using Actions → Run workflow (main). It starts an isolated Docker Compose stack on a hosted runner, runs `make load-evidence RATE=50 DURATION=60s`, uploads raw evidence and runner resources, then removes the disposable stack. Compare results only against runs with matching configuration and hardware. This is a proposed reproducibility workflow, not an already completed benchmark.
+Run **Manual local-stack benchmark** using Actions → Run workflow (main). A same-repository pull request changing the benchmark workflow or collector also runs this isolated synthetic workload; external fork PRs do not. It starts an isolated Docker Compose stack on a hosted runner, runs `make load-evidence RATE=50 DURATION=60s`, uploads raw evidence and runner resources, then removes the disposable stack. Compare results only against runs with matching configuration and hardware. The Prometheus collection runs after a final scrape grace period and is optional: inspect its raw per-query status separately from k6 thresholds. A successful CI workflow does not imply every metric was available. No fresh benchmark is claimed until the resulting artifact is inspected.
+
 
