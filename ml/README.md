@@ -30,3 +30,15 @@ The simpler model slightly wins on average precision and F1. Neither is ready fo
 SettleFlow's `FraudScorer` already accepts a model probability. First choose a legitimate labeled dataset with a feature contract matching inference. Add an out-of-process shadow scorer (no payment decision changes), explicit model/version provenance, timeout/fallback to existing rules, and monitored comparisons. Evaluate leakage, drift, calibration, class-specific metrics and costs before enabling decision influence. The new-device feature is experimental and unavailable in current payment input.
 
 MLflow, XGBoost and SHAP are possible follow-ups; this experiment uses the installed scikit-learn stack and permutation importance instead. No claims of those tools being used yet.
+
+## Calibration and stress study
+
+Run `python ml/reliability.py` from the repository root. This fits the logistic regression baseline on the same training partition and keeps the validation-selected threshold fixed. It compares normal held-out synthetic events against an independent invented population with different amounts, velocity, device rates and label mechanism. Brier score and equal-width expected calibration error (ECE) complement discrimination metrics; lower is better for both. The training-prevalence constant predictor is a baseline.
+
+| Scenario | Positive prevalence | Average precision | Brier | ECE |
+|---|---:|---:|---:|---:|
+| Original held-out synthetic | 7.17% | 0.2118 | 0.0624 | 0.0088 |
+| Invented shift | 12.50% | 0.2565 | 0.1094 | 0.0536 |
+
+See [local evidence](evidence/synthetic-reliability-seed42.json). Higher average precision on the shifted cohort does not demonstrate better performance: prevalence also increased, and calibration error increased. This is a deliberately constructed stress population, not observed production drift. Report these as synthetic only. A deployment needs a real labeled dataset, feature contract, shadow evaluation, monitoring and independent validation.
+

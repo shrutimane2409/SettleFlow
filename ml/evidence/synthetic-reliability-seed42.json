@@ -1,0 +1,203 @@
+{
+  "scope": "synthetic stress experiment; not a production model or real-world estimate",
+  "seed": 42,
+  "rows": 12000,
+  "threshold_selected_on_validation": 0.12,
+  "code_sha256": "f57a3a46f5ec099fc27c6cc0a42e16d39d86caff8705ebdf4a6f7e87874d6b25",
+  "training_generator_sha256": "d714429fc4af167dff503c5b4e58567c0ad4b3bc8c4318d3440ecc1b13694ea2",
+  "natural_test": {
+    "rows": 2400,
+    "positive_rate": 0.07166666666666667,
+    "metrics": {
+      "average_precision": 0.21180963666887972,
+      "roc_auc": 0.7185738591290551,
+      "precision": 0.22267206477732793,
+      "recall": 0.31976744186046513,
+      "f1": 0.26252983293556087,
+      "threshold": 0.12,
+      "confusion_matrix": [
+        [
+          2036,
+          192
+        ],
+        [
+          117,
+          55
+        ]
+      ]
+    },
+    "calibration": {
+      "brier": 0.062370059990773,
+      "ece": 0.008809870405418361,
+      "bins": [
+        {
+          "bin": 0,
+          "count": 2050,
+          "mean_score": 0.04616236691874225,
+          "observed_rate": 0.05170731707317073
+        },
+        {
+          "bin": 1,
+          "count": 280,
+          "mean_score": 0.13570403801163008,
+          "observed_rate": 0.15357142857142858
+        },
+        {
+          "bin": 2,
+          "count": 46,
+          "mean_score": 0.24094732128326274,
+          "observed_rate": 0.2826086956521739
+        },
+        {
+          "bin": 3,
+          "count": 12,
+          "mean_score": 0.3426856989396749,
+          "observed_rate": 0.25
+        },
+        {
+          "bin": 4,
+          "count": 3,
+          "mean_score": 0.4428022165685932,
+          "observed_rate": 0.3333333333333333
+        },
+        {
+          "bin": 5,
+          "count": 1,
+          "mean_score": 0.53832994899761,
+          "observed_rate": 1.0
+        },
+        {
+          "bin": 6,
+          "count": 6,
+          "mean_score": 0.6420092187978543,
+          "observed_rate": 0.6666666666666666
+        },
+        {
+          "bin": 8,
+          "count": 1,
+          "mean_score": 0.8069539663664007,
+          "observed_rate": 0.0
+        },
+        {
+          "bin": 9,
+          "count": 1,
+          "mean_score": 0.9999551628513432,
+          "observed_rate": 1.0
+        }
+      ]
+    },
+    "constant_training_prevalence_baseline": {
+      "brier": 0.0665847415123457,
+      "average_precision": 0.07166666666666667
+    },
+    "feature_means": {
+      "amount_eur": 177.25970298571374,
+      "recent_payment_count": 1.725,
+      "minutes_since_last_payment": 45.46784326232957,
+      "new_device": 0.13625
+    }
+  },
+  "invented_shift": {
+    "rows": 2400,
+    "positive_rate": 0.125,
+    "metrics": {
+      "average_precision": 0.256462766812081,
+      "roc_auc": 0.7085,
+      "precision": 0.17902621722846443,
+      "recall": 0.7966666666666666,
+      "f1": 0.2923547400611621,
+      "threshold": 0.12,
+      "confusion_matrix": [
+        [
+          1004,
+          1096
+        ],
+        [
+          61,
+          239
+        ]
+      ]
+    },
+    "calibration": {
+      "brier": 0.10937612244506074,
+      "ece": 0.053570895732588206,
+      "bins": [
+        {
+          "bin": 0,
+          "count": 831,
+          "mean_score": 0.06832109736133699,
+          "observed_rate": 0.048134777376654635
+        },
+        {
+          "bin": 1,
+          "count": 818,
+          "mean_score": 0.14329906319806787,
+          "observed_rate": 0.11124694376528117
+        },
+        {
+          "bin": 2,
+          "count": 406,
+          "mean_score": 0.24280756561881947,
+          "observed_rate": 0.16995073891625614
+        },
+        {
+          "bin": 3,
+          "count": 181,
+          "mean_score": 0.343707783228232,
+          "observed_rate": 0.26519337016574585
+        },
+        {
+          "bin": 4,
+          "count": 75,
+          "mean_score": 0.43982387887899543,
+          "observed_rate": 0.30666666666666664
+        },
+        {
+          "bin": 5,
+          "count": 36,
+          "mean_score": 0.5592581673098292,
+          "observed_rate": 0.2777777777777778
+        },
+        {
+          "bin": 6,
+          "count": 24,
+          "mean_score": 0.6458384438437978,
+          "observed_rate": 0.3333333333333333
+        },
+        {
+          "bin": 7,
+          "count": 9,
+          "mean_score": 0.7689698489358735,
+          "observed_rate": 0.1111111111111111
+        },
+        {
+          "bin": 8,
+          "count": 10,
+          "mean_score": 0.8511813924480766,
+          "observed_rate": 0.5
+        },
+        {
+          "bin": 9,
+          "count": 10,
+          "mean_score": 0.9732953593137168,
+          "observed_rate": 0.5
+        }
+      ]
+    },
+    "constant_training_prevalence_baseline": {
+      "brier": 0.11305881558641975,
+      "average_precision": 0.125
+    },
+    "feature_means": {
+      "amount_eur": 343.90238450451557,
+      "recent_payment_count": 3.68125,
+      "minutes_since_last_payment": 45.980220149861914,
+      "new_device": 0.3575
+    }
+  },
+  "limitations": [
+    "shift is intentionally constructed, not observed real drift",
+    "equal-width ECE is bin-sensitive; empty bins omitted",
+    "no calibration postprocessing or deployment decisions"
+  ]
+}
