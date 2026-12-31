@@ -1,0 +1,24 @@
+{
+  "workflow_run_id": 52883583510,
+  "artifact_id": 18296157210,
+  "pr": 58,
+  "pr_head_sha": "4c50e26a27b7250ea3a7af24faa1832260d941d8",
+  "base_sha": "ebc730ac0d8c9927f524979f8c7b79e835083732",
+  "tested_merge_ref_sha": "ada69922c39f19cd7722af7e596c602e444daf74",
+  "artifact_sha256": "6e257dd447d5f8287a56a072678cd737dfb0195cef3c522dbc16a379a52a17dc",
+  "original_entries_sha256": {
+    "k6-summary.json": "216e22d22c22f0b84dc641ceae78241751e6193744ce99c30bffe50222de4cbd",
+    "prometheus.json": "7e8ac5006b198ca4c5c3cb6a78266254766bcfeecdaac1704fe3433663385c95",
+    "run.json": "01b1d6f33b03afa981d05e3a129646aa417358ae2d69981fca700ec9705ddfc1"
+  },
+  "published_files_sha256": {
+    "k6-summary.sanitized.json": "937787d738c778b2968f47dd6371bb6f2984008413febe4eb37e49de6836ec2d",
+    "run.json": "01b1d6f33b03afa981d05e3a129646aa417358ae2d69981fca700ec9705ddfc1",
+    "prometheus.json": "7e8ac5006b198ca4c5c3cb6a78266254766bcfeecdaac1704fe3433663385c95"
+  },
+  "redactions": [
+    "The complete k6 setup_data object is omitted: it contains generated disposable merchant API keys and run identifiers.",
+    "Runner hostname and raw runner.txt are not published; relevant CPU/RAM/tool versions are in run.json."
+  ],
+  "note": "Original ZIP checksum identifies the downloaded artifact. Sanitized k6 file is not byte-identical to original; measurements and root_group retained unchanged."
+}

@@ -1,5 +1,13 @@
 # Performance
 
+## Latest verified result — 31 December 2026
+
+A complete isolated GitHub Actions run at 50 payments/second for 60 seconds accepted **3,000/3,000** synthetic requests with **0% API failures**, **0 dropped iterations**, API p95 **76.22 ms** (p99 **164.28 ms**) and a verified **1.148 s** pipeline drain. The sampled maximum per-consumer lag was 1 message. Estimated settlement p95 was 5.68 s; no dead-letter time series was exported, so the count is unverified.
+
+[Permanent benchmark evidence, tested revision and limitations](benchmarks/2026-12-31-github-actions/README.md) · [GitHub Actions run](https://github.com/shrutimane2409/SettleFlow/actions/runs/52883583510). The raw k6 metrics were preserved in a sanitized summary; generated test credentials are excluded. This is a single synthetic run under recorded runner resources, not a production SLA or directly comparable to the historical laptop measurements below.
+
+## Historical laptop benchmark
+
 Measured with `make load-test` (k6, `loadtest/payments.js`) against the full `docker compose` stack on a single
 laptop (Apple Silicon, Docker Desktop): all 14 containers, 1 replica of each service, Postgres and Redpanda on the same machine.
 
@@ -8,7 +16,7 @@ merchants (API keys), random amounts of 1–4,999.99 EUR, ~11% from a high-risk 
 API → outbox → Kafka → fraud scoring → settlement (simulated acquirer: 20–150 ms latency, 10% random timeouts) →
 notifications → webhooks.
 
-## Results
+### Historical results
 
 Historical project-reported run. No raw run artifacts or exact commit/hardware specification are attached to this document, so treat these figures as illustrative local evidence rather than a repeatable production capacity guarantee. For future runs, record the commit, CPU/RAM, Docker resource limits, tool versions, k6 summary and relevant Prometheus metrics; compare runs only under equivalent conditions.
 
@@ -23,7 +31,7 @@ Historical project-reported run. No raw run artifacts or exact commit/hardware s
 
 All k6 thresholds passed. The fraud and acquirer outcomes were as expected: 2,718 settled, the rest held for review or declined by the fraud rules.
 
-## What the first load test found (and what was fixed)
+### What the first load test found (and what was fixed)
 
 The first run passed every API threshold (p95 4.4 ms), but the pipeline **did not keep up**:
 
@@ -60,7 +68,7 @@ make load-evidence                 # requires Python 3; writes loadtest/results/
 ```
 
 The evidence command records the Git revision and dirty state, Docker version and resources,
-workload, exit code and k6 JSON summary. A missing summary or failed threshold is not a pass.
+workload, exit code and a sanitized k6 JSON summary. Raw k6 setup data, including disposable merchant credentials, is kept outside the published evidence directory and discarded; a missing or malformed summary is not a pass.
 It targets the existing local Compose network only; the payment simulator creates synthetic
 merchants and payments. Run it against a disposable demo stack, not production. If your local
 admin password differs from the demo default, pass it through the `ADMIN_PASSWORD` environment
@@ -76,6 +84,7 @@ API is stateless behind the HPA, and the outbox publisher is safe to run in ever
 
 ## Reproduce in GitHub Actions
 
-Run **Manual local-stack benchmark** using Actions → Run workflow (main). A same-repository pull request changing the benchmark workflow or collector also runs this isolated synthetic workload; external fork PRs do not. It starts an isolated Docker Compose stack on a hosted runner, runs `make load-evidence RATE=50 DURATION=60s`, uploads raw evidence and runner resources, then removes the disposable stack. Compare results only against runs with matching configuration and hardware. The Prometheus collection runs after a final scrape grace period and is optional: inspect its raw per-query status separately from k6 thresholds. A successful CI workflow does not imply every metric was available. No fresh benchmark is claimed until the resulting artifact is inspected.
+Run **Manual local-stack benchmark** using Actions → Run workflow (main). A same-repository pull request changing the benchmark workflow or collector also runs this isolated synthetic workload; external fork PRs do not. It starts an isolated Docker Compose stack on a hosted runner, runs `make load-evidence RATE=50 DURATION=60s`, uploads sanitized k6 evidence, Prometheus observations and runner resources, then removes the disposable stack. Compare results only against runs with matching configuration and hardware. The Prometheus collection runs after a final scrape grace period and is optional: inspect its raw per-query status separately from k6 thresholds. A successful CI workflow does not imply every metric was available. No fresh benchmark is claimed until the resulting artifact is inspected.
+
 
 

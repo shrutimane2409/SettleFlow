@@ -290,7 +290,7 @@ curl -H "$AUTH" http://localhost:8083/api/audit
 
 ## Performance
 
-Reported local benchmark (single laptop, Docker Compose, simulated acquirer): 50 payments/s for 60 seconds, API p95 **3.6 ms**, time-to-settle p95 **1.75 s**, 0 API errors out of 3,001 requests, max consumer lag 1. This is a historical project measurement, not an independently rerun benchmark or production SLA.
+Verified GitHub Actions benchmark (31 December 2026, disposable Docker Compose stack, simulated acquirer): **3,000/3,000** accepted requests at 50 payments/s for 60 seconds, API p95 **76.22 ms**, p99 **164.28 ms**, zero API failures and dropped iterations, and **1.148 s** pipeline drain. Estimated settlement p95 was 5.68 s. [Permanent evidence and tested revision](docs/benchmarks/2026-12-31-github-actions/README.md). These are synthetic portfolio measurements on a 4-CPU runner, not production capacity or an SLA.
 See [docs/performance.md](docs/performance.md), including the three pipeline bottlenecks the first load test found and how they were fixed.
 
 ## Developer commands
@@ -366,4 +366,5 @@ k8s/, helm/                     Kubernetes manifests and Helm chart
 ## Not included (yet)
 
 A real acquirer integration, schema-registry contracts (Avro/Protobuf), and multi-acquirer routing. The structure is designed so each can be added without changing the payment API contract.
+
 
