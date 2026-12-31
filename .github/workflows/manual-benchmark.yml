@@ -44,7 +44,7 @@ jobs:
           python3 loadtest/prometheus_evidence.py
       - name: Preserve benchmark evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: settleflow-synthetic-benchmark
           path: loadtest/results/
