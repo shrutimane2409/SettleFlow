@@ -1,0 +1,41 @@
+name: Manual local-stack benchmark
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE_PROJECT_NAME: settleflow
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record runner resources
+        run: |
+          mkdir -p loadtest/results
+          { uname -a; nproc; free -h; docker version; docker compose version; } > loadtest/results/runner.txt
+      - name: Start disposable synthetic stack
+        run: docker compose up --build -d
+      - name: Wait for database and Kafka readiness
+        run: |
+          for i in $(seq 1 90); do
+            if curl --fail --silent --max-time 5 http://localhost:8083/health/ready >/dev/null; then exit 0; fi
+            sleep 3
+          done
+          echo "API readiness did not succeed"
+          exit 1
+      - name: Run 50 payments per second for 60 seconds
+        run: make load-evidence RATE=50 DURATION=60s
+      - name: Preserve benchmark evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: settleflow-synthetic-benchmark
+          path: loadtest/results/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Stop disposable runner stack
+        if: always()
+        run: docker compose down -v --remove-orphans

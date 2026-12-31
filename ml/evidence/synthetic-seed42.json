@@ -1,0 +1,89 @@
+{
+  "scope": "synthetic-only offline research; no real payment data; no production decisions",
+  "seed": 42,
+  "features": [
+    "amount_eur",
+    "recent_payment_count",
+    "minutes_since_last_payment",
+    "new_device"
+  ],
+  "rows": 12000,
+  "data_sha256": "123a552fa8e74693f284d8e592c112808dc1fe4cfc927980ed6a4f2a39c4d1c9",
+  "code_sha256": "d714429fc4af167dff503c5b4e58567c0ad4b3bc8c4318d3440ecc1b13694ea2",
+  "runtime": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "sklearn": "1.8.0"
+  },
+  "split": {
+    "train": {
+      "rows": 7200,
+      "positive_rate": 0.06430555555555556
+    },
+    "validation": {
+      "rows": 2400,
+      "positive_rate": 0.06916666666666667
+    },
+    "test": {
+      "rows": 2400,
+      "positive_rate": 0.07166666666666667
+    }
+  },
+  "models": {
+    "logistic_regression": {
+      "average_precision": 0.21180963666887972,
+      "roc_auc": 0.7185738591290551,
+      "precision": 0.22267206477732793,
+      "recall": 0.31976744186046513,
+      "f1": 0.26252983293556087,
+      "threshold": 0.12,
+      "confusion_matrix": [
+        [
+          2036,
+          192
+        ],
+        [
+          117,
+          55
+        ]
+      ],
+      "held_out_permutation_importance": {
+        "amount_eur": 0.0715794533859663,
+        "recent_payment_count": 0.07284730971061788,
+        "minutes_since_last_payment": 0.006583215054797237,
+        "new_device": 0.03517823666257657
+      }
+    },
+    "random_forest": {
+      "average_precision": 0.20608796463956738,
+      "roc_auc": 0.717325216066135,
+      "precision": 0.25136612021857924,
+      "recall": 0.26744186046511625,
+      "f1": 0.2591549295774648,
+      "threshold": 0.15999999999999998,
+      "confusion_matrix": [
+        [
+          2091,
+          137
+        ],
+        [
+          126,
+          46
+        ]
+      ],
+      "held_out_permutation_importance": {
+        "amount_eur": 0.07770489096424886,
+        "recent_payment_count": 0.06080220990932248,
+        "minutes_since_last_payment": 0.014532878088702138,
+        "new_device": 0.03783909037179544
+      }
+    }
+  },
+  "limitations": [
+    "synthetic labels; no real-world validity",
+    "chronological synthetic split; not a true temporal dataset",
+    "permutation importance is global, not individual explanations",
+    "device feature is experimental and not currently supplied by SettleFlow",
+    "no deployment or automatic payment decisions"
+  ]
+}

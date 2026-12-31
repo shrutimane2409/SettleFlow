@@ -30,6 +30,12 @@ The project focuses on backend engineering concerns such as:
 
 ---
 
+## Engineering case studies
+
+- [System design review](docs/design-review.md): reliability, transaction boundaries and failure tradeoffs.
+- [Reproducible performance evidence](docs/performance.md): benchmark protocol and limitations.
+- [Synthetic fraud-model experiment](ml/README.md): held-out evaluation of two models (not deployed).
+
 ## Architecture
 
 ```text
@@ -360,3 +366,4 @@ k8s/, helm/                     Kubernetes manifests and Helm chart
 ## Not included (yet)
 
 A real acquirer integration, schema-registry contracts (Avro/Protobuf), and multi-acquirer routing. The structure is designed so each can be added without changing the payment API contract.
+
