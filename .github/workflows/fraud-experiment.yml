@@ -20,7 +20,7 @@ jobs:
       - run: python -m unittest discover -s ml -p 'test_*.py'
       - run: python ml/train.py --output ml/results/report.json
       - run: python ml/reliability.py --output ml/results/reliability.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: synthetic-fraud-evaluation
           path: |
