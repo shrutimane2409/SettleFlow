@@ -75,3 +75,8 @@ Watch it live in Grafana → "SettleFlow pipeline" (consumer lag, time to settle
 
 Scaling further: throughput scales with partitions × worker replicas (KEDA scales workers on lag in Kubernetes). The
 API is stateless behind the HPA, and the outbox publisher is safe to run in every replica (`FOR UPDATE SKIP LOCKED`).
+
+## Reproduce in GitHub Actions
+
+After this workflow is merged into `main`, run **Manual local-stack benchmark** using Actions → Run workflow (main). It starts an isolated Docker Compose stack on a hosted runner, runs `make load-evidence RATE=50 DURATION=60s`, uploads raw evidence and runner resources, then removes the disposable stack. Compare results only against runs with matching configuration and hardware. This is a proposed reproducibility workflow, not an already completed benchmark.
+
