@@ -1,6 +1,7 @@
 """Run a local SettleFlow benchmark and save machine-readable evidence.
 
-Requires an already running local Docker Compose stack. Does not read or persist secrets.
+Requires an already running local Docker Compose stack. Publishes only measurement data;
+raw k6 setup data is kept outside the evidence directory and discarded.
 """
 import argparse
 import json
@@ -69,6 +70,22 @@ def write_metadata(output, metadata):
     (output / "run.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
 
 
+def publish_summary(raw_summary, published_summary):
+    """Allowlist k6 metric/check metadata; never publish setup_data (merchant API keys)."""
+    try:
+        data = json.loads(raw_summary.read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or not isinstance(data.get("metrics"), dict) or not data["metrics"]:
+            return False
+        sanitized = {"metrics": data["metrics"]}
+        if isinstance(data.get("root_group"), dict):
+            sanitized["root_group"] = data["root_group"]
+        published_summary.write_text(json.dumps(sanitized, indent=2) + "\n", encoding="utf-8")
+        return True
+    except (OSError, ValueError, TypeError):
+        published_summary.unlink(missing_ok=True)
+        return False
+
+
 def run(rate, duration, output_root):
     if rate < 1 or not re.fullmatch(r"[1-9][0-9]*(s|m|h)", duration):
         raise ValueError("Rate must be positive and duration must be e.g. 60s or 2m.")
@@ -76,18 +93,16 @@ def run(rate, duration, output_root):
     output = Path(tempfile.mkdtemp(prefix="run-", dir=output_root)).resolve()
     metadata = collect_metadata(rate, duration)
     write_metadata(output, metadata)
-    try:
-        code = subprocess.run(k6_command(output, rate, duration), cwd=ROOT).returncode
-    except OSError:
-        code = 127
-    summary = output / "k6-summary.json"
-    valid_summary = False
-    if summary.is_file():
+    # The raw export may contain k6 setup_data with ephemeral merchant credentials.
+    # Mount a private temporary directory, not the artifact directory, so even a failed
+    # or cancelled workflow cannot upload the raw summary through loadtest/results/.
+    with tempfile.TemporaryDirectory(prefix="settleflow-k6-") as raw_dir:
+        raw = Path(raw_dir)
         try:
-            metrics = json.loads(summary.read_text(encoding="utf-8")).get("metrics")
-            valid_summary = isinstance(metrics, dict) and bool(metrics)
-        except (OSError, ValueError, AttributeError):
-            pass
+            code = subprocess.run(k6_command(raw, rate, duration), cwd=ROOT).returncode
+        except OSError:
+            code = 127
+        valid_summary = publish_summary(raw / "k6-summary.json", output / "k6-summary.json")
     metadata.update({
         "finished_utc": utc_now(),
         "k6_exit_code": code,
@@ -110,3 +125,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
